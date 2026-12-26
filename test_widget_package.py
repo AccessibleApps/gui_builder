@@ -84,6 +84,14 @@ def test_explicit_accessible_label_on_render_and_refresh(app, monkeypatch):
         name.text = "Buscar livros"
         window.refresh()
         assert names[-1] == "Buscar livros"
+        replacement = Label("Search authors")
+        window.search.set_accessible_label(replacement)
+        assert names[-1] == "Search authors"
+        window.refresh()
+        assert names[-1] == "Search authors"
+        replacement.text = "Buscar autores"
+        window.refresh()
+        assert names[-1] == "Buscar autores"
         assert window.search.get_label() == "Search"
         assert window.search.get_value() == "Example"
     finally:

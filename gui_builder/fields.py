@@ -564,7 +564,7 @@ class GUIField(Generic[WidgetType]):
         Args:
             label: Accessible label text (string or string-like object)
         """
-        self.widget.set_accessible_label(str(label))
+        self.widget.set_accessible_label(label)
 
     def get_value(self) -> Any:
         """Return the contents of this field."""

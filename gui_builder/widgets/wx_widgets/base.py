@@ -26,6 +26,9 @@ import wx
 from ... import APPLY, CANCEL, CLOSE, FIND, NO, OK, VETO, YES
 from ..widget import Widget
 
+if TYPE_CHECKING:
+    from ...fields import SupportsStr
+
 logger = getLogger("gui_builder.widgets.wx_widgets")
 
 # Type variable for generic wx.Control subclasses
@@ -233,7 +236,7 @@ class WXWidget(Widget[FieldType], Generic[FieldType, ControlType]):
         self,
         parent: Optional["Widget"] = None,
         label: str = "",
-        accessible_label: str = "",
+        accessible_label: SupportsStr = "",
         callback: Optional[Callable[..., Any]] = None,
         min_size: Optional[Tuple[int, int]] = None,
         enabled: bool = True,
@@ -315,7 +318,8 @@ class WXWidget(Widget[FieldType], Generic[FieldType, ControlType]):
                 raise
         return kwargs
 
-    def set_accessible_label(self, label: str) -> None:
+    def set_accessible_label(self, label: SupportsStr) -> None:
+        self.accessible_label = label
         label = str(label)
         if hasattr(self.control, "SetAccessibleName"):
             self.control.SetAccessibleName(label)
