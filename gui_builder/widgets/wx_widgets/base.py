@@ -253,8 +253,6 @@ class WXWidget(Widget[FieldType], Generic[FieldType, ControlType]):
         if label == "":
             label = self.label
         self.label_text = label
-        if accessible_label == "":
-            accessible_label = label
         self.accessible_label = accessible_label
         self.parent = parent
         self.min_size = min_size
@@ -279,7 +277,7 @@ class WXWidget(Widget[FieldType], Generic[FieldType, ControlType]):
         super().create_control(parent=self.get_parent_control(), **kwargs)
         if self.label_text:
             self.set_label(str(self.label_text))
-        elif self.accessible_label:
+        if self.accessible_label and isinstance(self.control, wx.Window):
             self.set_accessible_label(self.accessible_label)
         if self.min_size is not None:
             self.control.SetMinSize(wx.Size(*self.min_size))
