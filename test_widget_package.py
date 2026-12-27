@@ -61,6 +61,43 @@ def test_fields_render_labels_visibility_callbacks_and_refresh(app):
         window.widget.control.Destroy()
 
 
+def test_explicit_accessible_label_on_render_and_refresh(app, monkeypatch):
+    name = Label("Search books")
+
+    class Window(forms.SizedFrame):
+        search = fields.Text(label="Search", accessible_label=name)
+
+    names = []
+    setter = "SetAccessibleName" if hasattr(wx.TextCtrl, "SetAccessibleName") else "SetName"
+    original = getattr(wx.TextCtrl, setter)
+
+    def record_name(control, value):
+        names.append(value)
+        return original(control, value)
+
+    monkeypatch.setattr(wx.TextCtrl, setter, record_name)
+    window = Window(parent=None, title="Search")
+    try:
+        window.render()
+        assert names == ["Search books"]
+        window.search.set_value("Example")
+        name.text = "Buscar livros"
+        window.refresh()
+        assert names[-1] == "Buscar livros"
+        replacement = Label("Search authors")
+        window.search.set_accessible_label(replacement)
+        assert names[-1] == "Search authors"
+        window.refresh()
+        assert names[-1] == "Search authors"
+        replacement.text = "Buscar autores"
+        window.refresh()
+        assert names[-1] == "Buscar autores"
+        assert window.search.get_label() == "Search"
+        assert window.search.get_value() == "Example"
+    finally:
+        window.widget.control.Destroy()
+
+
 def test_accessible_label_uses_window_name_on_older_wx():
     class LegacyControl:
         def SetName(self, name):

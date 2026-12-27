@@ -284,6 +284,8 @@ def _refresh_field_text(field: GUIField[Any], widget: widgets.WXWidget) -> None:
     """
     if field.label is not None and not isinstance(widget, widgets.BaseContainer):
         widget.set_label(str(field.label))
+    if widget.accessible_label and isinstance(widget.control, wx.Window):
+        widget.set_accessible_label(widget.accessible_label)
     title = field.widget_kwargs.get("title")
     if title is not None and isinstance(widget, widgets.BaseContainer):
         widget.set_title(str(title))
